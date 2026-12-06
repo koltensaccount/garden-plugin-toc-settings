@@ -2,7 +2,7 @@
   "id": "toc-settings",
   "name": "TOC Settings",
   "version": "1.1.0",
-  "description": "Simple TOC presentation presets, collapsible branches and automatic following of the core active heading.",
+  "description": "Customize Table of Contents text size, spacing, heading depth, collapsible subsections, and automatic scrolling to the active section.",
   "author": "koltensaccount",
   "slots": {
     "common.footer": "templates/config.njk"
@@ -83,7 +83,7 @@
     },
     {
       "key": "collapsible",
-      "name": "Collapsible TOC branches",
+      "name": "Collapsible subheadings",
       "type": "boolean",
       "default": true
     },

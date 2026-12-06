@@ -1,25 +1,28 @@
 # Validation
 
-Validated on 2026-10-07, Node 22.23.3 and Microsoft Edge 153 (Playwright).
+Validated for `v1.1.0` on Node 22 with headless Chromium via Playwright.
 
-## Standalone
+## Standalone checks
 
-`npm ci`, `npm run check`, `npm test`: 1 tests passed, none skipped. Tests include real Chromium interactions on focused fixtures, syntax/manifest checks and any existing Node unit coverage. Native printing is stubbed; no OS print dialog opens.
-
-## Previous upstream integration
-
-Initial release validation used upstream Digital Garden commit `80a33ffa6cb198ecf733e5944b4a60510970e3b0` and registry commit `ed1b497a4cd584721edf51e7c1a3ef9481229818`. Each of the six reading/layout plugins was installed and built individually on Node 22. No core source modifications were required.
-
-Every nonempty subset of the six reading/layout plugins (63) was browser-tested against the actual compiled upstream page at 1800, 1100 and 390 px widths. The harness selects emitted runtime scripts/styles while preserving current core markup and configuration slots; it does not rebuild all 63 combinations separately. Checks cover responsive overflow, native right-sheet compatibility, single footer ownership, repeated initialization, folded-target navigation and complete print visibility. Six permutations of Appearance, Print and Resizable initialization passed; removing the Appearance contribution left the other controls usable.
-
-Eight separate stress scenarios passed: left-only, right-only, no panes, both collapsed across reading-width classes; reversible mouse snap and synthetic browser TouchEvents with preferred-width restoration; fold/TOC/progress/print cancellation; canvas; no headings. Console errors and uncaught page errors were asserted absent in final subset and stress runs.
-
-`TZ=UTC npm test` in upstream: 390 tests passed. Without UTC, upstream's two date expectations fail in America/Chicago (388 pass); core was not changed to hide this timezone issue.
+- `npm run check`: Validates `garden-plugin.json`, `package.json` version parity, declared asset paths, setting schemas, `screenshot.png` PNG header and dimensions, and JavaScript syntax across the repository.
+- `npm test`: Runs `tests/browser.test.cjs` in headless Chromium against Digital Garden layout fixtures covering:
+  - Safe JSON config rendering (`templates/config.njk` escaping `<`, `\u2028`, `\u2029` and defaulting empty settings cleanly) without mutating `window.DG_TOC_SETTINGS` or accepting prototype keys.
+  - Hierarchy alignment, hanging wrapped text, nested child indentation, and narrow `320px` wrapping with `Large` text size.
+  - Touch target sizing (`>= 36px` desktop, `>= 44px` mobile/coarse), `cursor: pointer`, icon-only chevron rotation, `:focus-visible` outline visibility without clipping, and absence of obscuring `title` tooltips.
+  - Keyboard activation (`Enter` and `Space`) on collapsible subheading buttons.
+  - Active-heading auto-follow scrolling, non-stalling behavior after mouse clicks and touch taps, keyboard `:focus-visible` pause, `followActive: false`, and mobile bottom sheet `.is-open` scroll sync.
+  - Observer, event listener, and `requestAnimationFrame` teardown via `dgTocDestroy()` and detached DOM cleanup.
+  - Heading depth filtering (`Main headings`, `Main + subheadings`, `All headings`), empty nested list hiding, stale `.toc-active` clearing when an `H2` precedes `H1`, `showTitle: false`, `collapsible: false`, and `highlightActive: false`.
+  - Companion events from Heading Folding (`[data-dg-fold-hidden]` + `dg:fold-change`) and Note Lock (`dg-note-locked` + `dg:note-unlocked`).
+  - Light and Dark themes, idempotent repeated initialization, notes without a Table of Contents, and zero horizontal overflow at `1600px`, `1100px`, `430px`, `390px`, and `320px`.
 
 ## Screenshot
 
-`screenshot.png` is a real screenshot captured from this current upstream test garden with synthetic public demonstration notes, not a generated/mock illustration.
+`screenshot.png` is captured directly in headless Chromium from a synthetic sample note rendered with the plugin's actual CSS and JavaScript, showing the note column alongside the Table of Contents with an expanded section, a collapsed section, and the highlighted active heading.
 
 ## Limits
 
-Chromium/Edge was exercised, not Firefox/WebKit or physical touch hardware. Native browser `dialog`, modern layout CSS and optional relative OKLCH are used; unsupported relative colors fall back to the theme accent. Accent contrast is checked against the primary background, not every possible third-party theme surface. Current core uses full-document navigation; disabling/uninstalling is supported through rebuild and page reload, not a hot-unload API. Third-party navigation replacements may require integration checks.
+- Automated browser checks run in headless Chromium; Firefox, Safari/WebKit, and physical touch hardware have not been tested separately.
+- Relies on CSS `:has()` (supported in modern browsers) alongside runtime `hidden` attributes to hide empty filtered parent items and sub-lists.
+- Expects standard Digital Garden `#page-panel`, `.sidebar-container`, `.toc-title-container`, and `.toc-container` markup.
+- Works with Digital Garden's default full-document page navigation; changing plugin settings requires rebuilding the site.

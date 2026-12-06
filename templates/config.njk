@@ -1,1 +1,1 @@
-<script>window.DG_TOC_SETTINGS = {{ pluginSettings | dump | safe }};</script>
+<script type="application/json" id="dg-toc-settings">{{ (pluginSettings or {}) | dump | replace("<", "\\u003c") | replace("\u2028", "\\u2028") | replace("\u2029", "\\u2029") | safe }}</script>
